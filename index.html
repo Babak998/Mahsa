@@ -1,0 +1,1179 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#9d174d">
+
+  <title>تقویم شمسی مهسا</title>
+  <meta
+    name="description"
+    content="تقویم شمسی مهسا؛ نمایش تاریخ شمسی، میلادی و قمری همراه با امکان ثبت یادداشت‌های شخصی."
+  >
+
+  <style>
+    @import url("https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap");
+
+    :root {
+      --bg: #fff7fb;
+      --bg-secondary: #fce7f3;
+      --card: rgba(255, 255, 255, 0.86);
+      --card-solid: #ffffff;
+      --text: #3f2533;
+      --muted: #806472;
+      --primary: #be185d;
+      --primary-dark: #9d174d;
+      --primary-soft: #fce7f3;
+      --border: rgba(190, 24, 93, 0.13);
+      --holiday: #dc2626;
+      --today-ring: rgba(190, 24, 93, 0.22);
+      --shadow: 0 20px 55px rgba(131, 24, 67, 0.12);
+    }
+
+    body.dark {
+      --bg: #170e14;
+      --bg-secondary: #2b1421;
+      --card: rgba(43, 25, 35, 0.88);
+      --card-solid: #2b1923;
+      --text: #fff0f7;
+      --muted: #c5a9b7;
+      --primary: #f472b6;
+      --primary-dark: #ec4899;
+      --primary-soft: rgba(244, 114, 182, 0.13);
+      --border: rgba(244, 114, 182, 0.17);
+      --holiday: #fb7185;
+      --today-ring: rgba(244, 114, 182, 0.2);
+      --shadow: 0 22px 60px rgba(0, 0, 0, 0.32);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 90% 8%, rgba(244, 114, 182, 0.19), transparent 28%),
+        radial-gradient(circle at 7% 90%, rgba(190, 24, 93, 0.12), transparent 28%),
+        var(--bg);
+      font-family: "Vazirmatn", Tahoma, sans-serif;
+      transition: background 0.25s, color 0.25s;
+    }
+
+    button,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      color: inherit;
+    }
+
+    .page {
+      width: min(1180px, calc(100% - 28px));
+      margin: 0 auto;
+      padding: 28px 0 40px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      display: grid;
+      width: 52px;
+      height: 52px;
+      place-items: center;
+      color: white;
+      background: linear-gradient(145deg, #db2777, #9d174d);
+      border-radius: 18px;
+      box-shadow: 0 12px 26px rgba(190, 24, 93, 0.25);
+      font-size: 25px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(1.25rem, 4vw, 1.75rem);
+      font-weight: 800;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+
+    .icon-button,
+    .nav-button,
+    .today-button,
+    .save-button,
+    .delete-button {
+      border: 0;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.2s, opacity 0.2s;
+    }
+
+    .icon-button:hover,
+    .nav-button:hover,
+    .today-button:hover,
+    .save-button:hover,
+    .delete-button:hover {
+      transform: translateY(-2px);
+    }
+
+    .icon-button {
+      width: 46px;
+      height: 46px;
+      color: var(--primary);
+      background: var(--card-solid);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      box-shadow: 0 7px 22px rgba(131, 24, 67, 0.08);
+      font-size: 20px;
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 22px;
+      padding: 26px;
+      color: white;
+      background: linear-gradient(135deg, #9d174d, #db2777 58%, #f472b6);
+      border-radius: 28px;
+      box-shadow: 0 22px 55px rgba(157, 23, 77, 0.25);
+    }
+
+    .hero::before,
+    .hero::after {
+      position: absolute;
+      content: "";
+      border: 1px solid rgba(255, 255, 255, 0.17);
+      border-radius: 50%;
+    }
+
+    .hero::before {
+      top: -100px;
+      left: -50px;
+      width: 250px;
+      height: 250px;
+    }
+
+    .hero::after {
+      right: 43%;
+      bottom: -135px;
+      width: 230px;
+      height: 230px;
+    }
+
+    .hero > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-label {
+      margin: 0 0 9px;
+      color: rgba(255, 255, 255, 0.78);
+      font-size: 0.9rem;
+    }
+
+    .hero-date {
+      margin: 0;
+      font-size: clamp(1.75rem, 5vw, 3rem);
+      font-weight: 800;
+      line-height: 1.35;
+    }
+
+    .hero-subtitle {
+      margin: 9px 0 0;
+      color: rgba(255, 255, 255, 0.82);
+    }
+
+    .hero-side {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-content: center;
+      gap: 12px;
+    }
+
+    .date-chip {
+      padding: 16px;
+      background: rgba(255, 255, 255, 0.13);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 18px;
+      backdrop-filter: blur(8px);
+    }
+
+    .date-chip span {
+      display: block;
+      margin-bottom: 5px;
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 0.76rem;
+    }
+
+    .date-chip strong {
+      font-size: 0.88rem;
+      line-height: 1.9;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) minmax(280px, 0.75fr);
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 25px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+    }
+
+    .calendar-card {
+      padding: 22px;
+    }
+
+    .calendar-header {
+      display: grid;
+      grid-template-columns: 46px 1fr 46px;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 19px;
+    }
+
+    .month-title {
+      text-align: center;
+    }
+
+    .month-title h2 {
+      margin: 0;
+      font-size: 1.35rem;
+    }
+
+    .month-title p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .nav-button {
+      width: 46px;
+      height: 46px;
+      color: var(--primary);
+      background: var(--primary-soft);
+      border-radius: 15px;
+      font-size: 21px;
+    }
+
+    .weekdays,
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 7px;
+    }
+
+    .weekdays {
+      margin-bottom: 8px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .weekday {
+      padding: 7px 2px;
+    }
+
+    .weekday.friday {
+      color: var(--holiday);
+    }
+
+    .day {
+      position: relative;
+      min-height: 76px;
+      padding: 8px;
+      color: var(--text);
+      text-align: right;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 16px;
+      cursor: pointer;
+      transition: 0.18s ease;
+    }
+
+    .day:hover {
+      background: var(--primary-soft);
+      border-color: var(--border);
+      transform: translateY(-2px);
+    }
+
+    .day.empty {
+      cursor: default;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .day-number {
+      display: inline-grid;
+      width: 31px;
+      height: 31px;
+      place-items: center;
+      border-radius: 11px;
+      font-weight: 700;
+    }
+
+    .day-friday .day-number,
+    .day-holiday .day-number {
+      color: var(--holiday);
+    }
+
+    .day.today .day-number {
+      color: white;
+      background: linear-gradient(145deg, var(--primary), var(--primary-dark));
+      box-shadow: 0 7px 16px var(--today-ring);
+    }
+
+    .day.selected {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+
+    .gregorian-day {
+      position: absolute;
+      right: 11px;
+      bottom: 8px;
+      color: var(--muted);
+      font-size: 0.66rem;
+    }
+
+    .event-dot {
+      position: absolute;
+      bottom: 11px;
+      left: 11px;
+      width: 6px;
+      height: 6px;
+      background: var(--primary);
+      border-radius: 50%;
+      box-shadow: 9px 0 0 rgba(190, 24, 93, 0.35);
+    }
+
+    .calendar-footer {
+      display: flex;
+      justify-content: center;
+      margin-top: 17px;
+    }
+
+    .today-button {
+      padding: 10px 22px;
+      color: white;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      border-radius: 13px;
+      font-weight: 700;
+      box-shadow: 0 10px 22px rgba(190, 24, 93, 0.22);
+    }
+
+    .sidebar {
+      display: grid;
+      align-content: start;
+      gap: 20px;
+    }
+
+    .details-card,
+    .note-card {
+      padding: 21px;
+    }
+
+    .section-title {
+      margin: 0 0 15px;
+      font-size: 1rem;
+    }
+
+    .selected-large {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      margin-bottom: 18px;
+    }
+
+    .selected-number {
+      display: grid;
+      flex: 0 0 auto;
+      width: 60px;
+      height: 60px;
+      place-items: center;
+      color: white;
+      background: linear-gradient(145deg, var(--primary), var(--primary-dark));
+      border-radius: 19px;
+      font-size: 1.6rem;
+      font-weight: 800;
+      box-shadow: 0 10px 25px rgba(190, 24, 93, 0.22);
+    }
+
+    .selected-info strong {
+      display: block;
+      font-size: 1rem;
+    }
+
+    .selected-info span {
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
+    .info-list {
+      display: grid;
+      gap: 9px;
+    }
+
+    .info-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 15px;
+      padding: 11px 12px;
+      background: var(--primary-soft);
+      border-radius: 13px;
+      font-size: 0.78rem;
+    }
+
+    .info-row span {
+      color: var(--muted);
+    }
+
+    .info-row strong {
+      text-align: left;
+      font-weight: 600;
+    }
+
+    .events {
+      margin-top: 16px;
+      padding-top: 15px;
+      border-top: 1px solid var(--border);
+    }
+
+    .event-item {
+      margin-top: 8px;
+      padding: 10px 12px;
+      color: var(--primary-dark);
+      background: var(--primary-soft);
+      border-radius: 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      line-height: 1.7;
+    }
+
+    body.dark .event-item {
+      color: var(--primary);
+    }
+
+    .no-event {
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 116px;
+      resize: vertical;
+      padding: 13px;
+      color: var(--text);
+      background: var(--card-solid);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      outline: none;
+      line-height: 1.9;
+    }
+
+    textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px var(--today-ring);
+    }
+
+    .note-actions {
+      display: flex;
+      gap: 9px;
+      margin-top: 11px;
+    }
+
+    .save-button,
+    .delete-button {
+      flex: 1;
+      padding: 10px;
+      border-radius: 12px;
+      font-weight: 700;
+    }
+
+    .save-button {
+      color: white;
+      background: var(--primary);
+    }
+
+    .delete-button {
+      color: var(--holiday);
+      background: rgba(220, 38, 38, 0.09);
+    }
+
+    .status {
+      min-height: 22px;
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 0.72rem;
+      text-align: center;
+    }
+
+    .notice {
+      margin: 18px 2px 0;
+      color: var(--muted);
+      font-size: 0.72rem;
+      line-height: 1.8;
+      text-align: center;
+    }
+
+    footer {
+      padding-top: 26px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 0.75rem;
+    }
+
+    @media (max-width: 820px) {
+      .hero,
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-side {
+        margin-top: 5px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .page {
+        width: min(100% - 16px, 1180px);
+        padding-top: 15px;
+      }
+
+      .brand-icon {
+        width: 45px;
+        height: 45px;
+        border-radius: 15px;
+      }
+
+      .hero {
+        padding: 21px;
+        border-radius: 22px;
+      }
+
+      .hero-side {
+        grid-template-columns: 1fr;
+      }
+
+      .calendar-card {
+        padding: 13px 8px 16px;
+      }
+
+      .weekdays,
+      .calendar-grid {
+        gap: 2px;
+      }
+
+      .weekday {
+        font-size: 0.68rem;
+      }
+
+      .day {
+        min-height: 58px;
+        padding: 4px;
+        border-radius: 12px;
+      }
+
+      .day-number {
+        width: 27px;
+        height: 27px;
+        font-size: 0.82rem;
+      }
+
+      .gregorian-day {
+        right: 7px;
+        bottom: 5px;
+        font-size: 0.57rem;
+      }
+
+      .event-dot {
+        bottom: 8px;
+        left: 7px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="page">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">م</div>
+        <div>
+          <h1>تقویم مهسا</h1>
+          <p>همراه روزهای خوب تو</p>
+        </div>
+      </div>
+
+      <button
+        id="themeButton"
+        class="icon-button"
+        type="button"
+        aria-label="تغییر حالت نمایش"
+        title="حالت روشن یا تاریک"
+      >☾</button>
+    </header>
+
+    <section class="hero">
+      <div>
+        <p class="hero-label">امروز</p>
+        <h2 id="todayPersian" class="hero-date">در حال محاسبه…</h2>
+        <p id="todayMessage" class="hero-subtitle">یک روز تازه برای ساختن خاطره‌های زیبا</p>
+      </div>
+
+      <div class="hero-side">
+        <div class="date-chip">
+          <span>تاریخ میلادی</span>
+          <strong id="todayGregorian">—</strong>
+        </div>
+
+        <div class="date-chip">
+          <span>تاریخ قمری</span>
+          <strong id="todayHijri">—</strong>
+        </div>
+      </div>
+    </section>
+
+    <div class="layout">
+      <section class="card calendar-card">
+        <div class="calendar-header">
+          <button id="nextMonth" class="nav-button" type="button" aria-label="ماه بعد">‹</button>
+
+          <div class="month-title">
+            <h2 id="monthTitle">—</h2>
+            <p id="monthRange">—</p>
+          </div>
+
+          <button id="prevMonth" class="nav-button" type="button" aria-label="ماه قبل">›</button>
+        </div>
+
+        <div class="weekdays">
+          <div class="weekday">شنبه</div>
+          <div class="weekday">یکشنبه</div>
+          <div class="weekday">دوشنبه</div>
+          <div class="weekday">سه‌شنبه</div>
+          <div class="weekday">چهارشنبه</div>
+          <div class="weekday">پنجشنبه</div>
+          <div class="weekday friday">جمعه</div>
+        </div>
+
+        <div id="calendarGrid" class="calendar-grid" aria-live="polite"></div>
+
+        <div class="calendar-footer">
+          <button id="goToday" class="today-button" type="button">برو به امروز</button>
+        </div>
+
+        <p class="notice">
+          تعطیلی جمعه‌ها و تعدادی از مناسبت‌های ثابت شمسی نمایش داده می‌شود.
+          مناسبت‌های قمری ممکن است هر سال تغییر کنند.
+        </p>
+      </section>
+
+      <aside class="sidebar">
+        <section class="card details-card">
+          <h3 class="section-title">جزئیات روز انتخاب‌شده</h3>
+
+          <div class="selected-large">
+            <div id="selectedNumber" class="selected-number">—</div>
+            <div class="selected-info">
+              <strong id="selectedTitle">—</strong>
+              <span id="selectedWeekday">—</span>
+            </div>
+          </div>
+
+          <div class="info-list">
+            <div class="info-row">
+              <span>میلادی</span>
+              <strong id="selectedGregorian">—</strong>
+            </div>
+
+            <div class="info-row">
+              <span>قمری</span>
+              <strong id="selectedHijri">—</strong>
+            </div>
+          </div>
+
+          <div class="events">
+            <h3 class="section-title">مناسبت‌ها</h3>
+            <div id="eventList"></div>
+          </div>
+        </section>
+
+        <section class="card note-card">
+          <h3 class="section-title">یادداشت این روز</h3>
+
+          <textarea
+            id="noteInput"
+            maxlength="1000"
+            placeholder="قرار، تولد یا کار مهمت را اینجا بنویس…"
+          ></textarea>
+
+          <div class="note-actions">
+            <button id="saveNote" class="save-button" type="button">ذخیره یادداشت</button>
+            <button id="deleteNote" class="delete-button" type="button">حذف</button>
+          </div>
+
+          <p id="noteStatus" class="status"></p>
+        </section>
+      </aside>
+    </div>
+
+    <footer>ساخته‌شده با ♡ برای مهسا</footer>
+  </main>
+
+  <script>
+    "use strict";
+
+    const monthNames = [
+      "فروردین", "اردیبهشت", "خرداد", "تیر",
+      "مرداد", "شهریور", "مهر", "آبان",
+      "آذر", "دی", "بهمن", "اسفند"
+    ];
+
+    const fixedEvents = {
+      "1-1":  ["آغاز نوروز و سال نو", "تعطیل رسمی"],
+      "1-2":  ["عید نوروز", "تعطیل رسمی"],
+      "1-3":  ["عید نوروز", "تعطیل رسمی"],
+      "1-4":  ["عید نوروز", "تعطیل رسمی"],
+      "1-12": ["روز جمهوری اسلامی ایران", "تعطیل رسمی"],
+      "1-13": ["روز طبیعت", "تعطیل رسمی"],
+      "2-1":  ["روز بزرگداشت سعدی"],
+      "2-2":  ["جشن گیاه‌آوری و روز زمین پاک"],
+      "2-10": ["روز ملی خلیج فارس"],
+      "2-25": ["روز بزرگداشت فردوسی"],
+      "3-14": ["رحلت امام خمینی", "تعطیل رسمی"],
+      "3-15": ["قیام پانزده خرداد", "تعطیل رسمی"],
+      "4-1":  ["جشن آب‌پاشونک"],
+      "4-13": ["روز ملی دماوند"],
+      "6-1":  ["روز بزرگداشت ابوعلی سینا و روز پزشک"],
+      "6-4":  ["روز کارمند"],
+      "6-27": ["روز شعر و ادب فارسی"],
+      "7-7":  ["روز آتش‌نشانی و ایمنی"],
+      "7-8":  ["روز بزرگداشت مولوی"],
+      "7-20": ["روز بزرگداشت حافظ"],
+      "8-10": ["آبانگان"],
+      "9-16": ["روز دانشجو"],
+      "9-30": ["شب یلدا"],
+      "10-1": ["جشن خرم‌روز"],
+      "10-20": ["سالروز قتل امیرکبیر"],
+      "11-10": ["جشن سده"],
+      "11-22": ["پیروزی انقلاب اسلامی", "تعطیل رسمی"],
+      "12-5":  ["روز بزرگداشت خواجه نصیرالدین طوسی و روز مهندس"],
+      "12-15": ["روز درختکاری"],
+      "12-29": ["روز ملی شدن صنعت نفت", "تعطیل رسمی"]
+    };
+
+    const officialHolidayKeys = new Set([
+      "1-1", "1-2", "1-3", "1-4", "1-12", "1-13",
+      "3-14", "3-15", "11-22", "12-29"
+    ]);
+
+    const persianPartsFormatter = new Intl.DateTimeFormat(
+      "en-US-u-ca-persian-nu-latn",
+      { year: "numeric", month: "numeric", day: "numeric", timeZone: "UTC" }
+    );
+
+    const persianFullFormatter = new Intl.DateTimeFormat(
+      "fa-IR-u-ca-persian",
+      { weekday: "long", year: "numeric", month: "long", day: "numeric" }
+    );
+
+    const gregorianFullFormatter = new Intl.DateTimeFormat(
+      "fa-IR-u-ca-gregory",
+      { year: "numeric", month: "long", day: "numeric" }
+    );
+
+    const gregorianShortFormatter = new Intl.DateTimeFormat(
+      "fa-IR-u-ca-gregory",
+      { year: "numeric", month: "2-digit", day: "2-digit" }
+    );
+
+    const hijriFormatter = new Intl.DateTimeFormat(
+      "fa-IR-u-ca-islamic",
+      { year: "numeric", month: "long", day: "numeric" }
+    );
+
+    const weekdayFormatter = new Intl.DateTimeFormat(
+      "fa-IR",
+      { weekday: "long" }
+    );
+
+    const faNumber = new Intl.NumberFormat("fa-IR");
+
+    const grid = document.getElementById("calendarGrid");
+    const monthTitle = document.getElementById("monthTitle");
+    const monthRange = document.getElementById("monthRange");
+    const noteInput = document.getElementById("noteInput");
+    const noteStatus = document.getElementById("noteStatus");
+    const themeButton = document.getElementById("themeButton");
+
+    function utcToday() {
+      const now = new Date();
+      return new Date(Date.UTC(
+        now.getFullYear(),
+        now.getMonth(),
+        now.getDate()
+      ));
+    }
+
+    function getPersianParts(date) {
+      const result = {};
+
+      persianPartsFormatter.formatToParts(date).forEach(part => {
+        if (part.type === "year" || part.type === "month" || part.type === "day") {
+          result[part.type] = Number(part.value);
+        }
+      });
+
+      return {
+        year: result.year,
+        month: result.month,
+        day: result.day
+      };
+    }
+
+    function addDays(date, amount) {
+      const copy = new Date(date.getTime());
+      copy.setUTCDate(copy.getUTCDate() + amount);
+      return copy;
+    }
+
+    /*
+      پیدا کردن معادل میلادی یک تاریخ شمسی با استفاده از تقویم داخلی مرورگر.
+      این روش به کتابخانه خارجی نیاز ندارد.
+    */
+    function persianToGregorian(year, month, day) {
+      const approximateGregorianYear = year + 621;
+      const start = new Date(Date.UTC(approximateGregorianYear, 1, 15));
+
+      for (let i = 0; i < 430; i++) {
+        const candidate = addDays(start, i);
+        const parts = getPersianParts(candidate);
+
+        if (
+          parts.year === year &&
+          parts.month === month &&
+          parts.day === day
+        ) {
+          return candidate;
+        }
+      }
+
+      throw new Error("تاریخ شمسی موردنظر پیدا نشد.");
+    }
+
+    function formatPersianNumber(number) {
+      return faNumber.format(number);
+    }
+
+    function dateKey(year, month, day) {
+      return `mahsa-note-${year}-${month}-${day}`;
+    }
+
+    function eventKey(month, day) {
+      return `${month}-${day}`;
+    }
+
+    const today = utcToday();
+    const todayParts = getPersianParts(today);
+
+    let viewYear = todayParts.year;
+    let viewMonth = todayParts.month;
+    let selected = {
+      year: todayParts.year,
+      month: todayParts.month,
+      day: todayParts.day,
+      date: today
+    };
+
+    function setTodayHeader() {
+      document.getElementById("todayPersian").textContent =
+        persianFullFormatter.format(today);
+
+      document.getElementById("todayGregorian").textContent =
+        gregorianFullFormatter.format(today);
+
+      document.getElementById("todayHijri").textContent =
+        hijriFormatter.format(today);
+    }
+
+    function getMonthDates(year, month) {
+      const firstDate = persianToGregorian(year, month, 1);
+
+      const nextYear = month === 12 ? year + 1 : year;
+      const nextMonth = month === 12 ? 1 : month + 1;
+      const nextFirstDate = persianToGregorian(nextYear, nextMonth, 1);
+
+      const daysCount = Math.round(
+        (nextFirstDate.getTime() - firstDate.getTime()) / 86400000
+      );
+
+      return { firstDate, nextFirstDate, daysCount };
+    }
+
+    function isSamePersianDate(a, b) {
+      return (
+        a.year === b.year &&
+        a.month === b.month &&
+        a.day === b.day
+      );
+    }
+
+    function hasSavedNote(year, month, day) {
+      return Boolean(localStorage.getItem(dateKey(year, month, day)));
+    }
+
+    function renderCalendar() {
+      grid.innerHTML = "";
+
+      const { firstDate, nextFirstDate, daysCount } =
+        getMonthDates(viewYear, viewMonth);
+
+      monthTitle.textContent =
+        `${monthNames[viewMonth - 1]} ${formatPersianNumber(viewYear)}`;
+
+      monthRange.textContent =
+        `${gregorianShortFormatter.format(firstDate)} تا ${
+          gregorianShortFormatter.format(addDays(nextFirstDate, -1))
+        }`;
+
+      // در جاوااسکریپت: یکشنبه ۰ و شنبه ۶ است.
+      // تقویم ما از شنبه آغاز می‌شود.
+      const leadingEmptyCells = (firstDate.getUTCDay() + 1) % 7;
+
+      for (let i = 0; i < leadingEmptyCells; i++) {
+        const empty = document.createElement("div");
+        empty.className = "day empty";
+        grid.appendChild(empty);
+      }
+
+      for (let day = 1; day <= daysCount; day++) {
+        const date = addDays(firstDate, day - 1);
+        const weekdayIndex = (date.getUTCDay() + 1) % 7;
+        const key = eventKey(viewMonth, day);
+        const events = fixedEvents[key] || [];
+        const isFriday = weekdayIndex === 6;
+        const isHoliday = isFriday || officialHolidayKeys.has(key);
+
+        const dayData = {
+          year: viewYear,
+          month: viewMonth,
+          day,
+          date
+        };
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "day";
+        button.setAttribute(
+          "aria-label",
+          `${formatPersianNumber(day)} ${monthNames[viewMonth - 1]}`
+        );
+
+        if (isFriday) button.classList.add("day-friday");
+        if (isHoliday) button.classList.add("day-holiday");
+
+        if (isSamePersianDate(dayData, todayParts)) {
+          button.classList.add("today");
+        }
+
+        if (isSamePersianDate(dayData, selected)) {
+          button.classList.add("selected");
+        }
+
+        const gregorianDay = date.getUTCDate();
+        const hasMarker =
+          events.length > 0 || hasSavedNote(viewYear, viewMonth, day);
+
+        button.innerHTML = `
+          <span class="day-number">${formatPersianNumber(day)}</span>
+          <span class="gregorian-day">${formatPersianNumber(gregorianDay)}</span>
+          ${hasMarker ? '<span class="event-dot" aria-hidden="true"></span>' : ""}
+        `;
+
+        button.addEventListener("click", () => {
+          selected = dayData;
+          renderCalendar();
+          renderSelectedDetails();
+        });
+
+        grid.appendChild(button);
+      }
+    }
+
+    function renderSelectedDetails() {
+      const { year, month, day, date } = selected;
+      const events = fixedEvents[eventKey(month, day)] || [];
+
+      document.getElementById("selectedNumber").textContent =
+        formatPersianNumber(day);
+
+      document.getElementById("selectedTitle").textContent =
+        `${monthNames[month - 1]} ${formatPersianNumber(year)}`;
+
+      document.getElementById("selectedWeekday").textContent =
+        weekdayFormatter.format(date);
+
+      document.getElementById("selectedGregorian").textContent =
+        gregorianFullFormatter.format(date);
+
+      document.getElementById("selectedHijri").textContent =
+        hijriFormatter.format(date);
+
+      const eventList = document.getElementById("eventList");
+      eventList.innerHTML = "";
+
+      if (date.getUTCDay() === 5 && !events.includes("تعطیل رسمی")) {
+        events.push("جمعه و تعطیل هفتگی");
+      }
+
+      if (events.length === 0) {
+        eventList.innerHTML =
+          '<p class="no-event">برای این روز مناسبت ثابتی ثبت نشده است.</p>';
+      } else {
+        events.forEach(eventName => {
+          const item = document.createElement("div");
+          item.className = "event-item";
+          item.textContent = eventName;
+          eventList.appendChild(item);
+        });
+      }
+
+      noteInput.value =
+        localStorage.getItem(dateKey(year, month, day)) || "";
+
+      noteStatus.textContent = "";
+    }
+
+    function changeMonth(amount) {
+      viewMonth += amount;
+
+      if (viewMonth > 12) {
+        viewMonth = 1;
+        viewYear++;
+      } else if (viewMonth < 1) {
+        viewMonth = 12;
+        viewYear--;
+      }
+
+      const firstDate = persianToGregorian(viewYear, viewMonth, 1);
+
+      selected = {
+        year: viewYear,
+        month: viewMonth,
+        day: 1,
+        date: firstDate
+      };
+
+      renderCalendar();
+      renderSelectedDetails();
+    }
+
+    document.getElementById("prevMonth").addEventListener("click", () => {
+      changeMonth(-1);
+    });
+
+    document.getElementById("nextMonth").addEventListener("click", () => {
+      changeMonth(1);
+    });
+
+    document.getElementById("goToday").addEventListener("click", () => {
+      viewYear = todayParts.year;
+      viewMonth = todayParts.month;
+
+      selected = {
+        year: todayParts.year,
+        month: todayParts.month,
+        day: todayParts.day,
+        date: today
+      };
+
+      renderCalendar();
+      renderSelectedDetails();
+    });
+
+    document.getElementById("saveNote").addEventListener("click", () => {
+      const key = dateKey(selected.year, selected.month, selected.day);
+      const value = noteInput.value.trim();
+
+      if (value) {
+        localStorage.setItem(key, value);
+        noteStatus.textContent = "یادداشت با موفقیت روی همین دستگاه ذخیره شد.";
+      } else {
+        localStorage.removeItem(key);
+        noteStatus.textContent = "یادداشت خالی بود؛ مورد قبلی حذف شد.";
+      }
+
+      renderCalendar();
+
+      window.setTimeout(() => {
+        noteStatus.textContent = "";
+      }, 3000);
+    });
+
+    document.getElementById("deleteNote").addEventListener("click", () => {
+      localStorage.removeItem(
+        dateKey(selected.year, selected.month, selected.day)
+      );
+
+      noteInput.value = "";
+      noteStatus.textContent = "یادداشت حذف شد.";
+      renderCalendar();
+
+      window.setTimeout(() => {
+        noteStatus.textContent = "";
+      }, 3000);
+    });
+
+    function applyTheme(theme) {
+      const dark = theme === "dark";
+      document.body.classList.toggle("dark", dark);
+      themeButton.textContent = dark ? "☀" : "☾";
+      localStorage.setItem("mahsa-theme", theme);
+    }
+
+    themeButton.addEventListener("click", () => {
+      applyTheme(
+        document.body.classList.contains("dark") ? "light" : "dark"
+      );
+    });
+
+    const storedTheme = localStorage.getItem("mahsa-theme");
+    const preferredTheme = window.matchMedia("(prefers-color-scheme: dark)").matches
+      ? "dark"
+      : "light";
+
+    applyTheme(storedTheme || preferredTheme);
+    setTodayHeader();
+    renderCalendar();
+    renderSelectedDetails();
+  </script>
+</body>
+</html>
